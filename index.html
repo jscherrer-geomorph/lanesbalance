@@ -159,7 +159,7 @@ function build(){
  bt(265,CY-30,'grain size D₅₀','middle',21,C.sed,700);bt(735,CY-30,'channel slope S','middle',21,C.water,700);
  g.hookL=B(mk('rect',{width:30,height:52,rx:6,y:CY-26,fill:'none',stroke:C.sed,'stroke-width':6}));
  g.hookR=B(mk('rect',{width:30,height:52,rx:6,y:CY-26,fill:'none',stroke:C.water,'stroke-width':6}));
- add(mk('circle',{cx:CX,cy:CY,r:17,fill:C.sed,stroke:C.steel,'stroke-width':6}));
+ add(mk('circle',{cx:CX,cy:CY,r:17,fill:css('--btn'),stroke:C.steel,'stroke-width':6}));
  const pan=(col,glass)=>{const o={glass};o.s1=add(mk('line',{stroke:C.steel,'stroke-width':3}));o.s2=add(mk('line',{stroke:C.steel,'stroke-width':3}));
   o.load=add(mk('path',{fill:col,'fill-opacity':glass?.85:1}));
   if(glass)o.gl=add(mk('path',{fill:C.steel,'fill-opacity':.08,stroke:C.steel,'stroke-width':4,'stroke-linejoin':'round','stroke-linecap':'round'}));
@@ -266,3 +266,4 @@ build();readSliders();update();curB=tgtB;curN=tgtN;render();requestAnimationFram
 </script>
 </body>
 </html>
+
