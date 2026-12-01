@@ -7,18 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
-/* VOICE: calm, explanatory, a teaching instrument for a geography seminar
-   IDEA: a laboratory beam balance on a riverbank: sediment in one pan, water in the other
-   PICTURE: the balance itself, large, tipping live, then settling as the river adjusts
-   COLOUR and TYPE: river blue field, gravel ochre for sediment, white ground; Archivo + Source Sans 3
-   LAYOUT: blue band with title and formula, balance + time trace left, sliders right */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0c1a24);--ink:light-dark(#102331,#e8eff3);--soft:light-dark(#4b5f6c,#a9bcc7);
---river:light-dark(#0e4a6b,#0a3550);--water:light-dark(#2f7fb0,#5aa9da);--sed:light-dark(#b07a24,#d9a24a);
+--water:light-dark(#2f7fb0,#5aa9da);--sed:light-dark(#b07a24,#d9a24a);
 --line:light-dark(#d9e2e8,#23394a);--panel:light-dark(#ffffff,#122635);--steel:light-dark(#22394a,#c9d6de);
---head:light-dark(#ffffff,#10222f);--chip:light-dark(#dcebf4,#1f3a4d);--primary:light-dark(#2a6f9b,#5aa9da);--onprimary:light-dark(#ffffff,#0c1a24);
---agg:light-dark(#8a5a12,#e2b061);--deg:light-dark(#1f6a98,#7cc0ea);--btn:#0F7D28;--btn-dark:#0C6420}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--head:light-dark(#ffffff,#10222f);--agg:light-dark(#8a5a12,#e2b061);--deg:light-dark(#1f6a98,#7cc0ea);--btn:#0F7D28;--btn-dark:#0C6420}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Source Sans 3',system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
@@ -35,8 +28,6 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Archivo,system-ui,sans-serif;margin:0 0 10
 .verdict b{font:700 clamp(26px,3.4vw,40px)/1.05 Archivo,system-ui,sans-serif}
 .verdict span{color:var(--soft)}
 .explain{margin:10px 0 0;max-width:70ch}
-.adjust{margin:10px 0 0;padding:0 0 0 1.1em;color:var(--soft)}
-.adjust li{margin:2px 0}
 .runbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
 .runbar .lab{color:var(--soft);font-size:15px;margin-right:4px}
 .tl{position:relative;height:150px;margin-top:14px;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
@@ -88,10 +79,10 @@ button:disabled{opacity:.45;cursor:default}
 </section>
 
 <section class="ctl" aria-label="Variables">
-<div class="row s"><span class="sym">Q<sub>s</sub></span><input type="range" id="qs" min="-2" max="2" step="0.05" value="0" aria-label="Sediment load multiplier"><span class="val" id="qsV">×1.00</span><span class="lbl">Sediment load: how much sediment arrives<span id="qsN"></span></span></div>
-<div class="row s"><span class="sym">D<sub>50</sub></span><input type="range" id="d50" min="-2" max="2" step="0.05" value="0" aria-label="Grain size multiplier"><span class="val" id="d50V">×1.00</span><span class="lbl">Median grain size: how coarse the bed is<span id="d50N"></span></span></div>
-<div class="row w"><span class="sym">Q<sub>w</sub></span><input type="range" id="qw" min="-2" max="2" step="0.05" value="0" aria-label="Water discharge multiplier"><span class="val" id="qwV">×1.00</span><span class="lbl">Water discharge: how much water flows<span id="qwN"></span></span></div>
-<div class="row w"><span class="sym">S</span><input type="range" id="s" min="-2" max="2" step="0.05" value="0" aria-label="Slope multiplier"><span class="val" id="sV">×1.00</span><span class="lbl">Channel slope: how steep the reach is<span id="sN"></span></span></div>
+<div class="row s"><span class="sym">Q<sub>s</sub></span><input type="range" id="qs" min="-2" max="2" step="0.05" value="0" aria-label="Sediment load multiplier"><span class="val" id="qsV">×1.00</span><span class="lbl">Sediment load: how much sediment arrives</span></div>
+<div class="row s"><span class="sym">D<sub>50</sub></span><input type="range" id="d50" min="-2" max="2" step="0.05" value="0" aria-label="Grain size multiplier"><span class="val" id="d50V">×1.00</span><span class="lbl">Median grain size: how coarse the bed is</span></div>
+<div class="row w"><span class="sym">Q<sub>w</sub></span><input type="range" id="qw" min="-2" max="2" step="0.05" value="0" aria-label="Water discharge multiplier"><span class="val" id="qwV">×1.00</span><span class="lbl">Water discharge: how much water flows</span></div>
+<div class="row w"><span class="sym">S</span><input type="range" id="s" min="-2" max="2" step="0.05" value="0" aria-label="Slope multiplier"><span class="val" id="sV">×1.00</span><span class="lbl">Channel slope: how steep the reach is</span></div>
 <div class="sides"><span>Supply Q<sub>s</sub>·D<sub>50</sub> <b id="supV">×1.00</b></span><span>Capacity Q<sub>w</sub>·S <b id="capV">×1.00</b></span></div>
 <div>
 <h2>Try a scenario</h2>
@@ -193,7 +184,7 @@ function render(){
 const tl=$('tl');
 function drawTL(){
  const W=tl.clientWidth,H=tl.clientHeight;if(!W||!H)return;
- const C={steel:css('--steel'),soft:css('--soft'),agg:css('--agg'),deg:css('--deg'),line:css('--line')};
+ const C={soft:css('--soft'),agg:css('--agg'),deg:css('--deg'),line:css('--line')};
  const L=12,R=12,top=14,bot=26,mid=top+(H-top-bot)/2,half=(H-top-bot)/2;
  const d0=hist.length?hist[0][1]:imb(eff()),ym=Math.max(0.5,Math.abs(d0));
  const X=x=>L+(W-L-R)*x/T,Y=d=>mid-d/ym*half;
@@ -221,7 +212,7 @@ function update(){
  }
  $('supV').textContent=fmt(e.qs+e.d50);$('capV').textContent=fmt(e.qw+e.s);
  tgtB=-12*Math.tanh(0.8*d);tgtN=-55*Math.tanh(1.3*d);
- const vT=$('vTitle'),vS=$('vSub'),vX=$('vText'),pre=!running&&!done,lead=note?note+' ':'';
+ const vT=$('vTitle'),vS=$('vSub'),vX=$('vText'),pre=!running&&!done;
  if(Math.abs(d)<0.07){vT.textContent='Equilibrium';vT.style.color='';vS.textContent='Supply and capacity balance';
   vX.textContent=pre?(note||'Sediment coming in is carried out again.'):''}
  else if(d>0){vT.textContent='Deposition';vT.style.color=css('--agg');vS.textContent='aggradation · supply exceeds capacity';
@@ -259,7 +250,6 @@ mbox.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)ret
 $('run').addEventListener('click',startRun);
 $('reset').addEventListener('click',resetRun);
 const rebuild=()=>{build();render();drawTL()};
-new MutationObserver(rebuild).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rebuild);
 build();readSliders();update();curB=tgtB;curN=tgtN;render();requestAnimationFrame(tick);
 }
