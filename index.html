@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lane’s balance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* VOICE: calm, explanatory, a teaching instrument for a geography seminar
+   IDEA: a laboratory beam balance on a riverbank: sediment in one pan, water in the other
+   PICTURE: the balance itself, large, tipping live, then settling as the river adjusts
+   COLOUR and TYPE: river blue field, gravel ochre for sediment, white ground; Archivo + Source Sans 3
+   LAYOUT: blue band with title and formula, balance + time trace left, sliders right */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1a24);--ink:light-dark(#102331,#e8eff3);--soft:light-dark(#4b5f6c,#a9bcc7);
+--river:light-dark(#0e4a6b,#0a3550);--water:light-dark(#2f7fb0,#5aa9da);--sed:light-dark(#b07a24,#d9a24a);
+--line:light-dark(#d9e2e8,#23394a);--panel:light-dark(#ffffff,#122635);--steel:light-dark(#22394a,#c9d6de);
+--head:light-dark(#ffffff,#10222f);--chip:light-dark(#dcebf4,#1f3a4d);--primary:light-dark(#2a6f9b,#5aa9da);--onprimary:light-dark(#ffffff,#0c1a24);
+--agg:light-dark(#8a5a12,#e2b061);--deg:light-dark(#1f6a98,#7cc0ea);--btn:#0F7D28;--btn-dark:#0C6420}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Source Sans 3',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.top{background:var(--head);color:var(--ink);border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,52px)/1.05 Archivo,system-ui,sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;max-width:62ch;color:var(--soft)}
+.formula{font:500 clamp(22px,3vw,30px)/1.2 Archivo,system-ui,sans-serif;margin-top:18px;color:var(--ink)}
+.formula sub,.sym sub{font-size:.6em}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.fig{position:relative;aspect-ratio:10/7;background:var(--panel);border-radius:14px}
+.fig svg,.tl svg{position:absolute;inset:0;width:100%;height:100%}
+.verdict{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline}
+.verdict b{font:700 clamp(26px,3.4vw,40px)/1.05 Archivo,system-ui,sans-serif}
+.verdict span{color:var(--soft)}
+.explain{margin:10px 0 0;max-width:70ch}
+.adjust{margin:10px 0 0;padding:0 0 0 1.1em;color:var(--soft)}
+.adjust li{margin:2px 0}
+.runbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.runbar .lab{color:var(--soft);font-size:15px;margin-right:4px}
+.tl{position:relative;height:150px;margin-top:14px;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
+.ctl{display:grid;gap:18px}
+.row{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.sym{font:700 24px/1 Archivo,system-ui,sans-serif}
+.row.s .sym{color:var(--sed)}.row.w .sym{color:var(--water)}
+.lbl{grid-column:2/4;font-size:15px;color:var(--soft);margin-top:-4px}
+.val{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-weight:600;min-width:4.2em}
+.val.adj{color:var(--deg)}
+input[type=range]{width:100%;height:44px;accent-color:var(--steel);margin:0;cursor:pointer}
+.row.s input[type=range]{accent-color:var(--sed)}.row.w input[type=range]{accent-color:var(--water)}
+.formula .fs{color:var(--sed)}.formula .fw{color:var(--water)}
+input[type=range]:focus-visible{outline:3px solid var(--water);outline-offset:2px;border-radius:6px}
+.sides{display:flex;gap:16px;flex-wrap:wrap;padding:12px 14px;background:var(--panel);border-radius:10px;font-size:15px;border:1px solid var(--line)}
+.sides b{font-variant-numeric:tabular-nums}
+h2{font:700 20px/1.2 Archivo,system-ui,sans-serif;margin:0 0 10px}
+.presets{display:flex;flex-wrap:wrap;gap:10px}
+button{font:600 16px 'Source Sans 3',system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--btn)}
+button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+button[aria-pressed=true]{background:var(--btn-dark);color:#ffffff;border-color:var(--btn-dark)}
+button.primary{background:var(--btn);color:#ffffff;border-color:var(--btn)}
+button.primary:hover:not(:disabled){background:var(--btn-dark);border-color:var(--btn-dark)}
+button:disabled{opacity:.45;cursor:default}
+.note{border-top:1px solid var(--line);color:var(--soft);font-size:15px}
+.note p{margin:0 0 6px;max-width:80ch}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Lane’s balance</h1>
+<p>Disturb a river with the four variables, see which way it tips, then let it adjust and watch it settle into a new balance.</p>
+<p class="formula"><span class="fs">Q<sub>s</sub></span> · <span class="fs">D<sub>50</sub></span> ∝ <span class="fw">Q<sub>w</sub></span> · <span class="fw">S</span></p>
+</div></header>
+
+<main class="band"><div class="wrap main">
+<section>
+<div class="fig"><svg id="bal" viewBox="0 0 1000 700" role="img" aria-labelledby="balDesc"><desc id="balDesc">A beam balance whose beam is a ruler. The left arm is scaled by grain size, from fine near the pivot to coarse at the end, and the sediment pan hangs from a rider on it. The right arm is scaled by channel slope, from flat to steep, and a glass of water hangs from its rider, filled according to water discharge. A needle on a dial points to deposition on the left, equilibrium in the middle or erosion on the right.</desc></svg></div>
+<div class="verdict" aria-live="polite"><b id="vTitle">Equilibrium</b><span id="vSub"></span></div>
+<p class="explain" id="vText"></p>
+<div class="runbar">
+<button type="button" class="primary" id="run">Let the river adjust</button>
+<button type="button" id="reset">Reset</button>
+</div>
+<div class="runbar" id="modes"><span class="lab">River adjusts through:</span></div>
+<div class="tl"><svg id="tl" role="img" aria-label="Imbalance between sediment supply and transport capacity over time; it returns to zero as the river adjusts."></svg></div>
+</section>
+
+<section class="ctl" aria-label="Variables">
+<div class="row s"><span class="sym">Q<sub>s</sub></span><input type="range" id="qs" min="-2" max="2" step="0.05" value="0" aria-label="Sediment load multiplier"><span class="val" id="qsV">×1.00</span><span class="lbl">Sediment load: how much sediment arrives<span id="qsN"></span></span></div>
+<div class="row s"><span class="sym">D<sub>50</sub></span><input type="range" id="d50" min="-2" max="2" step="0.05" value="0" aria-label="Grain size multiplier"><span class="val" id="d50V">×1.00</span><span class="lbl">Median grain size: how coarse the bed is<span id="d50N"></span></span></div>
+<div class="row w"><span class="sym">Q<sub>w</sub></span><input type="range" id="qw" min="-2" max="2" step="0.05" value="0" aria-label="Water discharge multiplier"><span class="val" id="qwV">×1.00</span><span class="lbl">Water discharge: how much water flows<span id="qwN"></span></span></div>
+<div class="row w"><span class="sym">S</span><input type="range" id="s" min="-2" max="2" step="0.05" value="0" aria-label="Slope multiplier"><span class="val" id="sV">×1.00</span><span class="lbl">Channel slope: how steep the reach is<span id="sN"></span></span></div>
+<div class="sides"><span>Supply Q<sub>s</sub>·D<sub>50</sub> <b id="supV">×1.00</b></span><span>Capacity Q<sub>w</sub>·S <b id="capV">×1.00</b></span></div>
+<div>
+<h2>Try a scenario</h2>
+<div class="presets" id="presets"></div>
+</div>
+</section>
+</div></main>
+
+<footer class="band note"><div class="wrap">
+<p>Lane’s relation is qualitative: it has no constants, exponents, units or time. The size of the tilt, the speed of the adjustment and how it is shared between slope and grain size are invented here to show the idea. Lane can say the river will move back towards balance, but not how fast, how far, or by which route.</p>
+<p>Lane, E. W. (1955). The importance of fluvial morphology in hydraulic engineering. Proceedings of the ASCE, 81 (745).</p>
+<p>Made by Joel Scherrer · 2026</p>
+</div></footer>
+
+<script>
+{
+const ids=['qs','d50','qw','s'];
+const el=Object.fromEntries(ids.map(k=>[k,document.getElementById(k)]));
+const $=id=>document.getElementById(id);
+const presets=[
+ {n:'Equilibrium',v:{qs:0,d50:0,qw:0,s:0},t:'All four variables at their reference values. Supply matches capacity.'},
+ {n:'Dam upstream',v:{qs:-2,d50:0,qw:0,s:0},t:'The reservoir traps sediment, so much less sediment reaches the river below the dam. The flow has spare capacity, so it picks up sediment from its bed and banks.'},
+ {n:'Gravel mining',v:{qs:-1,d50:0,qw:0,s:0},t:'Gravel is taken from the bed, so less sediment moves through the reach. The flow has spare capacity, so it picks up sediment from its bed and banks.'},
+ {n:'Straightening',v:{qs:0,d50:0,qw:0,s:1},t:'Cutting off meanders shortens the river over the same drop, so the slope rises. The flow has spare capacity, so it picks up sediment from its bed and banks and the bed lowers.'},
+ {n:'Water abstraction',v:{qs:0,d50:0,qw:-1,s:0},t:'Water is taken out for irrigation or hydropower, so less flow is left to move sediment. The flow cannot carry all the sediment it receives, so it deposits and the bed rises.'}
+];
+const modes=[{n:'Slope and grain size',a:.5,b:.5},{n:'Slope only',a:1,b:0},{n:'Grain size only',a:0,b:1}];
+const pbox=$('presets'),mbox=$('modes');
+pbox.innerHTML=presets.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${p.n}</button>`).join('');
+mbox.insertAdjacentHTML('beforeend',modes.map((m,i)=>`<button type="button" data-m="${i}" aria-pressed="${i===0}">${m.n}</button>`).join(''));
+let note=presets[0].t,mode=0,u={qs:0,d50:0,qw:0,s:0},r={d50:0,s:0},t=0,running=false,done=false,hist=[],last=0;
+const T=5;
+const eff=()=>({qs:u.qs,d50:u.d50+r.d50,qw:u.qw,s:u.s+r.s});
+const imb=e=>(e.qs+e.d50)-(e.qw+e.s);
+const fmt=x=>'×'+(2**x).toFixed(2);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS='http://www.w3.org/2000/svg';
+const mk=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
+const svg=$('bal'),CX=500,CY=250,g={};
+let curB=0,curN=0,tgtB=0,tgtN=0;
+const pt=(deg,rad)=>[CX+rad*Math.sin(deg*Math.PI/180),CY-rad*Math.cos(deg*Math.PI/180)];
+const arc=(a1,a2,rad)=>{const[p,q]=[pt(a1,rad),pt(a2,rad)];return `M${p[0].toFixed(1)} ${p[1].toFixed(1)} A${rad} ${rad} 0 0 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}`};
+function build(){
+ svg.querySelectorAll(':not(desc)').forEach(n=>n.remove());
+ const C={steel:css('--steel'),sed:css('--sed'),water:css('--water'),soft:css('--soft'),agg:css('--agg'),deg:css('--deg'),line:css('--line')};
+ const add=e=>{svg.appendChild(e);return e};
+ add(mk('path',{d:arc(-55,-5,150),fill:'none',stroke:C.agg,'stroke-width':12,'stroke-linecap':'round'}));
+ add(mk('path',{d:arc(-5,5,150),fill:'none',stroke:C.line,'stroke-width':12}));
+ add(mk('path',{d:arc(5,55,150),fill:'none',stroke:C.deg,'stroke-width':12,'stroke-linecap':'round'}));
+ const lab=(x,y,txt,c,a,sz,w)=>{const e=add(mk('text',{x,y,'text-anchor':a,fill:c,'font-family':'Source Sans 3, sans-serif','font-size':sz,'font-weight':w}));e.textContent=txt};
+ lab(368,118,'Deposition',C.agg,'end',30,700);lab(368,146,'aggradation',C.agg,'end',22,400);
+ lab(632,118,'Erosion',C.deg,'start',30,700);lab(632,146,'degradation',C.deg,'start',22,400);
+ lab(500,74,'Equilibrium',C.soft,'middle',24,600);
+ add(mk('rect',{x:488,y:250,width:24,height:370,rx:6,fill:C.steel}));
+ add(mk('rect',{x:380,y:615,width:240,height:26,rx:8,fill:C.steel}));
+ g.needle=add(mk('line',{x1:CX,y1:CY,x2:CX,y2:CY-140,stroke:C.steel,'stroke-width':7,'stroke-linecap':'round'}));
+ g.beam=add(mk('g',{}));
+ const bg=css('--bg'),B=e=>g.beam.appendChild(e);
+ B(mk('rect',{x:110,y:CY-18,width:780,height:36,rx:8,fill:C.steel}));
+ const bt=(x,y,txt,a,sz,fill,w)=>{const e=B(mk('text',{x,y,'text-anchor':a,fill,'font-family':'Source Sans 3, sans-serif','font-size':sz,'font-weight':w||600}));e.textContent=txt};
+ ['¼','½','1','2','4'].forEach((nm,i)=>{const a=150+170*(i/4);
+  for(const x of [CX-a,CX+a]){B(mk('line',{x1:x,x2:x,y1:CY-18,y2:CY-9,stroke:bg,'stroke-width':3}));bt(x,CY+13,nm,'middle',17,bg)}});
+ bt(118,CY+7,'coarse','start',17,bg);bt(476,CY+7,'fine','end',17,bg);
+ bt(524,CY+7,'flat','start',17,bg);bt(882,CY+7,'steep','end',17,bg);
+ bt(265,CY-30,'grain size D₅₀','middle',21,C.sed,700);bt(735,CY-30,'channel slope S','middle',21,C.water,700);
+ g.hookL=B(mk('rect',{width:30,height:52,rx:6,y:CY-26,fill:'none',stroke:C.sed,'stroke-width':6}));
+ g.hookR=B(mk('rect',{width:30,height:52,rx:6,y:CY-26,fill:'none',stroke:C.water,'stroke-width':6}));
+ add(mk('circle',{cx:CX,cy:CY,r:17,fill:C.sed,stroke:C.steel,'stroke-width':6}));
+ const pan=(col,glass)=>{const o={glass};o.s1=add(mk('line',{stroke:C.steel,'stroke-width':3}));o.s2=add(mk('line',{stroke:C.steel,'stroke-width':3}));
+  o.load=add(mk('path',{fill:col,'fill-opacity':glass?.85:1}));
+  if(glass)o.gl=add(mk('path',{fill:C.steel,'fill-opacity':.08,stroke:C.steel,'stroke-width':4,'stroke-linejoin':'round','stroke-linecap':'round'}));
+  o.dish=add(mk('path',{fill:C.steel}));o.t=add(mk('text',{'text-anchor':'middle',fill:C.steel,'font-family':'Source Sans 3, sans-serif','font-size':28,'font-weight':600}));return o};
+ g.L=pan(C.sed,false);g.R=pan(C.water,true);g.L.t.textContent='Sediment load';g.R.t.textContent='Water discharge';
+}
+const arm=v=>Math.max(130,Math.min(350,150+170*((v+2)/4)));
+function place(o,x,y,load){
+ const w=130,py=y+190;
+ o.s1.setAttribute('x1',x);o.s1.setAttribute('y1',y);o.s1.setAttribute('x2',x-w);o.s1.setAttribute('y2',py);
+ o.s2.setAttribute('x1',x);o.s2.setAttribute('y1',y);o.s2.setAttribute('x2',x+w);o.s2.setAttribute('y2',py);
+ o.dish.setAttribute('d',`M${x-w-12} ${py} L${x+w+12} ${py} Q${x} ${py+70} ${x-w-12} ${py} Z`);
+ if(o.glass){
+  const H=110,hb=36,ht=46,wh=14+84*load,hw=hb+(ht-hb)*wh/H;
+  o.load.setAttribute('d',`M${x-hb} ${py} L${x-hw} ${py-wh} L${x+hw} ${py-wh} L${x+hb} ${py} Z`);
+  o.gl.setAttribute('d',`M${x-ht} ${py-H} L${x-hb} ${py} L${x+hb} ${py} L${x+ht} ${py-H}`);
+ }else{
+  const h=40+30*load,lw=45+22*load;
+  o.load.setAttribute('d',`M${x-lw} ${py} Q${x} ${py-h*2} ${x+lw} ${py} Z`);
+ }
+ o.t.setAttribute('x',Math.max(150,Math.min(850,x)));o.t.setAttribute('y',py+95);
+}
+function render(){
+ const e=eff(),rad=curB*Math.PI/180,dl=arm(e.d50),dr=arm(e.s);
+ g.beam.setAttribute('transform',`rotate(${curB} ${CX} ${CY})`);
+ g.needle.setAttribute('transform',`rotate(${curN} ${CX} ${CY})`);
+ g.hookL.setAttribute('x',CX-dl-15);g.hookR.setAttribute('x',CX+dr-15);
+ place(g.L,CX-dl*Math.cos(rad),CY-dl*Math.sin(rad),(e.qs+2)/4);
+ place(g.R,CX+dr*Math.cos(rad),CY+dr*Math.sin(rad),(e.qw+2)/4);
+}
+const tl=$('tl');
+function drawTL(){
+ const W=tl.clientWidth,H=tl.clientHeight;if(!W||!H)return;
+ const C={steel:css('--steel'),soft:css('--soft'),agg:css('--agg'),deg:css('--deg'),line:css('--line')};
+ const L=12,R=12,top=14,bot=26,mid=top+(H-top-bot)/2,half=(H-top-bot)/2;
+ const d0=hist.length?hist[0][1]:imb(eff()),ym=Math.max(0.5,Math.abs(d0));
+ const X=x=>L+(W-L-R)*x/T,Y=d=>mid-d/ym*half;
+ let s=`<line x1="${L}" x2="${W-R}" y1="${mid}" y2="${mid}" stroke="${C.line}" stroke-width="2" stroke-dasharray="6 5"/>`;
+ s+=`<text x="${W-R}" y="${mid-6}" text-anchor="end" font-size="13" fill="${C.soft}">balance</text>`;
+ s+=`<text x="${W-R}" y="${top+4}" text-anchor="end" font-size="13" fill="${C.agg}" dominant-baseline="hanging">deposition</text>`;
+ s+=`<text x="${W-R}" y="${H-bot-6}" text-anchor="end" font-size="13" fill="${C.deg}">erosion</text>`;
+ s+=`<text x="${W-R}" y="${H-8}" text-anchor="end" font-size="13" fill="${C.soft}">Time</text>`;
+ if(hist.length>1){
+  const col=d0>0?C.agg:C.deg;
+  s+=`<path d="${hist.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>`;
+  const p=hist[hist.length-1];s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="${col}"/>`;
+ }else{
+  s+=`<text x="${W/2}" y="${H-bot-4}" text-anchor="middle" font-size="13" fill="${C.soft}">Press “Let the river adjust” to trace the return to balance</text>`;
+ }
+ tl.innerHTML=s;
+}
+const tlRO=new ResizeObserver(drawTL);tlRO.observe(tl);
+function update(){
+ const e=eff(),d=imb(e);
+ for(const k of ids){
+  const changed=(k==='d50'||k==='s')&&Math.abs(r[k])>0.005;
+  const v=$(k+'V');v.textContent=fmt(e[k]);v.classList.toggle('adj',changed);
+  if(k==='d50'||k==='s')el[k].value=Math.max(-2,Math.min(2,e[k]));
+ }
+ $('supV').textContent=fmt(e.qs+e.d50);$('capV').textContent=fmt(e.qw+e.s);
+ tgtB=-12*Math.tanh(0.8*d);tgtN=-55*Math.tanh(1.3*d);
+ const vT=$('vTitle'),vS=$('vSub'),vX=$('vText'),pre=!running&&!done,lead=note?note+' ':'';
+ if(Math.abs(d)<0.07){vT.textContent='Equilibrium';vT.style.color='';vS.textContent='Supply and capacity balance';
+  vX.textContent=pre?(note||'Sediment coming in is carried out again.'):''}
+ else if(d>0){vT.textContent='Deposition';vT.style.color=css('--agg');vS.textContent='aggradation · supply exceeds capacity';
+  vX.textContent=pre?(note||'The flow cannot carry all the sediment it receives, so it deposits and the bed rises.'):''}
+ else{vT.textContent='Erosion';vT.style.color=css('--deg');vS.textContent='degradation · capacity exceeds supply';
+  vX.textContent=pre?(note||'The flow has spare capacity, so it picks up sediment from its bed and banks and the bed lowers.'):''}
+ $('run').disabled=running||Math.abs(d)<0.07;
+ $('reset').disabled=!running&&!hist.length;
+ $('run').textContent=running?'Adjusting…':'Let the river adjust';
+ drawTL();
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+function step(dt){
+ const m=modes[mode],d=imb(eff());
+ r.s+=m.a*d*dt;r.d50-=m.b*d*dt;t+=dt;hist.push([t,imb(eff())]);
+ if(t>=T||Math.abs(imb(eff()))<0.004){running=false;done=true}
+}
+function startRun(){
+ r={d50:0,s:0};t=0;done=false;hist=[[0,imb(eff())]];running=true;last=performance.now();
+ if(reduce.matches){while(running)step(0.02);curB=tgtB;curN=tgtN}
+ update();
+}
+function resetRun(){running=false;done=false;r={d50:0,s:0};t=0;hist=[];update()}
+function tick(now){
+ if(running){const dt=Math.min(0.05,(now-last)/1000*T/7);last=now;step(dt);update()}
+ if(reduce.matches){curB=tgtB;curN=tgtN}else{curB+=(tgtB-curB)*0.12;curN+=(tgtN-curN)*0.12}
+ render();requestAnimationFrame(tick);
+}
+const readSliders=()=>{for(const k of ids)u[k]=+el[k].value};
+for(const k of ids)el[k].addEventListener('input',()=>{note='';pbox.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));readSliders();resetRun()});
+pbox.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const p=presets[+b.dataset.i];
+ for(const k of ids)el[k].value=p.v[k];note=p.t;pbox.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));readSliders();resetRun()});
+mbox.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;mode=+b.dataset.m;
+ mbox.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));const again=done||running;resetRun();if(again)startRun()});
+$('run').addEventListener('click',startRun);
+$('reset').addEventListener('click',resetRun);
+const rebuild=()=>{build();render();drawTL()};
+new MutationObserver(rebuild).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rebuild);
+build();readSliders();update();curB=tgtB;curN=tgtN;render();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
