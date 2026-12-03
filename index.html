@@ -4,28 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lane’s balance</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:light dark;--font:Arial,Helvetica,sans-serif;
 --bg:light-dark(#ffffff,#0c1a24);--ink:light-dark(#102331,#e8eff3);--soft:light-dark(#4b5f6c,#a9bcc7);
 --water:light-dark(#2f7fb0,#5aa9da);--sed:light-dark(#b07a24,#d9a24a);
 --line:light-dark(#d9e2e8,#23394a);--panel:light-dark(#ffffff,#122635);--steel:light-dark(#22394a,#c9d6de);
 --head:light-dark(#ffffff,#10222f);--agg:light-dark(#8a5a12,#e2b061);--deg:light-dark(#1f6a98,#7cc0ea);--btn:#0F7D28;--btn-dark:#0C6420}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Source Sans 3',system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--font);overflow-x:clip}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
 .top{background:var(--head);color:var(--ink);border-bottom:1px solid var(--line)}
 .wrap{max-width:1240px;margin:0 auto}
-h1{font:700 clamp(32px,5vw,52px)/1.05 Archivo,system-ui,sans-serif;margin:0 0 10px;text-wrap:balance}
+h1{font:700 clamp(32px,5vw,52px)/1.05 var(--font);margin:0 0 10px;text-wrap:balance}
 .top p{margin:0;max-width:62ch;color:var(--soft)}
-.formula{font:500 clamp(22px,3vw,30px)/1.2 Archivo,system-ui,sans-serif;margin-top:18px;color:var(--ink)}
+.formula{font:600 clamp(22px,3vw,30px)/1.2 var(--font);margin-top:18px;color:var(--ink)}
 .formula sub,.sym sub{font-size:.6em}
 .main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
 .fig{position:relative;aspect-ratio:10/7;background:var(--panel);border-radius:14px}
 .fig svg,.tl svg{position:absolute;inset:0;width:100%;height:100%}
 .verdict{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline}
-.verdict b{font:700 clamp(26px,3.4vw,40px)/1.05 Archivo,system-ui,sans-serif}
+.verdict b{font:700 clamp(26px,3.4vw,40px)/1.05 var(--font)}
 .verdict span{color:var(--soft)}
 .explain{margin:10px 0 0;max-width:70ch}
 .runbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
@@ -33,7 +31,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Archivo,system-ui,sans-serif;margin:0 0 10
 .tl{position:relative;height:150px;margin-top:14px;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
 .ctl{display:grid;gap:18px}
 .row{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:4px 12px;align-items:center}
-.sym{font:700 24px/1 Archivo,system-ui,sans-serif}
+.sym{font:700 24px/1 var(--font)}
 .row.s .sym{color:var(--sed)}.row.w .sym{color:var(--water)}
 .lbl{grid-column:2/4;font-size:15px;color:var(--soft);margin-top:-4px}
 .val{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-weight:600;min-width:4.2em}
@@ -44,9 +42,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--steel);margin:0;curs
 input[type=range]:focus-visible{outline:3px solid var(--water);outline-offset:2px;border-radius:6px}
 .sides{display:flex;gap:16px;flex-wrap:wrap;padding:12px 14px;background:var(--panel);border-radius:10px;font-size:15px;border:1px solid var(--line)}
 .sides b{font-variant-numeric:tabular-nums}
-h2{font:700 20px/1.2 Archivo,system-ui,sans-serif;margin:0 0 10px}
+h2{font:700 20px/1.2 var(--font);margin:0 0 10px}
 .presets{display:flex;flex-wrap:wrap;gap:10px}
-button{font:600 16px 'Source Sans 3',system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button{font:600 16px var(--font);min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button:hover:not(:disabled){border-color:var(--btn)}
 button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
 button[aria-pressed=true]{background:var(--btn-dark);color:#ffffff;border-color:var(--btn-dark)}
@@ -132,7 +130,7 @@ function build(){
  add(mk('path',{d:arc(-55,-5,150),fill:'none',stroke:C.agg,'stroke-width':12,'stroke-linecap':'round'}));
  add(mk('path',{d:arc(-5,5,150),fill:'none',stroke:C.line,'stroke-width':12}));
  add(mk('path',{d:arc(5,55,150),fill:'none',stroke:C.deg,'stroke-width':12,'stroke-linecap':'round'}));
- const lab=(x,y,txt,c,a,sz,w)=>{const e=add(mk('text',{x,y,'text-anchor':a,fill:c,'font-family':'Source Sans 3, sans-serif','font-size':sz,'font-weight':w}));e.textContent=txt};
+ const lab=(x,y,txt,c,a,sz,w)=>{const e=add(mk('text',{x,y,'text-anchor':a,fill:c,'font-family':'Arial, Helvetica, sans-serif','font-size':sz,'font-weight':w}));e.textContent=txt};
  lab(368,118,'Deposition',C.agg,'end',30,700);lab(368,146,'aggradation',C.agg,'end',22,400);
  lab(632,118,'Erosion',C.deg,'start',30,700);lab(632,146,'degradation',C.deg,'start',22,400);
  lab(500,74,'Equilibrium',C.soft,'middle',24,600);
@@ -142,11 +140,11 @@ function build(){
  g.beam=add(mk('g',{}));
  const bg=css('--bg'),B=e=>g.beam.appendChild(e);
  B(mk('rect',{x:110,y:CY-18,width:780,height:36,rx:8,fill:C.steel}));
- const bt=(x,y,txt,a,sz,fill,w)=>{const e=B(mk('text',{x,y,'text-anchor':a,fill,'font-family':'Source Sans 3, sans-serif','font-size':sz,'font-weight':w||600}));e.textContent=txt};
+ const bt=(x,y,txt,a,sz,fill,w)=>{const e=B(mk('text',{x,y,'text-anchor':a,fill,'font-family':'Arial, Helvetica, sans-serif','font-size':sz,'font-weight':w||600}));e.textContent=txt};
  ['¼','½','1','2','4'].forEach((nm,i)=>{const a=150+170*(i/4);
   for(const x of [CX-a,CX+a]){B(mk('line',{x1:x,x2:x,y1:CY-18,y2:CY-9,stroke:bg,'stroke-width':3}));bt(x,CY+13,nm,'middle',17,bg)}});
- bt(118,CY+7,'coarse','start',17,bg);bt(476,CY+7,'fine','end',17,bg);
- bt(524,CY+7,'flat','start',17,bg);bt(882,CY+7,'steep','end',17,bg);
+ bt(118,CY+7,'coarse','start',15,bg);bt(476,CY+7,'fine','end',15,bg);
+ bt(524,CY+7,'flat','start',15,bg);bt(882,CY+7,'steep','end',15,bg);
  bt(265,CY-30,'grain size D₅₀','middle',21,C.sed,700);bt(735,CY-30,'channel slope S','middle',21,C.water,700);
  g.hookL=B(mk('rect',{width:30,height:52,rx:6,y:CY-26,fill:'none',stroke:C.sed,'stroke-width':6}));
  g.hookR=B(mk('rect',{width:30,height:52,rx:6,y:CY-26,fill:'none',stroke:C.water,'stroke-width':6}));
@@ -154,7 +152,7 @@ function build(){
  const pan=(col,glass)=>{const o={glass};o.s1=add(mk('line',{stroke:C.steel,'stroke-width':3}));o.s2=add(mk('line',{stroke:C.steel,'stroke-width':3}));
   o.load=add(mk('path',{fill:col,'fill-opacity':glass?.85:1}));
   if(glass)o.gl=add(mk('path',{fill:C.steel,'fill-opacity':.08,stroke:C.steel,'stroke-width':4,'stroke-linejoin':'round','stroke-linecap':'round'}));
-  o.dish=add(mk('path',{fill:C.steel}));o.t=add(mk('text',{'text-anchor':'middle',fill:C.steel,'font-family':'Source Sans 3, sans-serif','font-size':28,'font-weight':600}));return o};
+  o.dish=add(mk('path',{fill:C.steel}));o.t=add(mk('text',{'text-anchor':'middle',fill:C.steel,'font-family':'Arial, Helvetica, sans-serif','font-size':28,'font-weight':600}));return o};
  g.L=pan(C.sed,false);g.R=pan(C.water,true);g.L.t.textContent='Sediment load';g.R.t.textContent='Water discharge';
 }
 const arm=v=>Math.max(130,Math.min(350,150+170*((v+2)/4)));
@@ -256,4 +254,3 @@ build();readSliders();update();curB=tgtB;curN=tgtN;render();requestAnimationFram
 </script>
 </body>
 </html>
-
